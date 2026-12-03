@@ -35,6 +35,12 @@ export function DecisionPanel({ caseId, version, decisions }: { caseId: string; 
     setError(null);
   }
 
+  function cancel() {
+    setSelected(null);
+    setReason("");
+    setFieldError(null);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!selected) return;
@@ -89,7 +95,7 @@ export function DecisionPanel({ caseId, version, decisions }: { caseId: string; 
       )}
 
       {selected && (
-        <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && setSelected(null)} className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4" noValidate>
+        <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && cancel()} className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4" noValidate>
           <p className="text-sm text-slate-700">{META[selected].help}</p>
           <Field
             htmlFor="decision-reason"
@@ -116,7 +122,7 @@ export function DecisionPanel({ caseId, version, decisions }: { caseId: string; 
             <Button type="submit" variant={META[selected].variant} loading={submitting || refreshing}>
               {META[selected].confirm}
             </Button>
-            <Button variant="ghost" onClick={() => setSelected(null)} disabled={submitting}>Cancel</Button>
+            <Button variant="ghost" onClick={cancel} disabled={submitting}>Cancel</Button>
           </div>
         </form>
       )}
