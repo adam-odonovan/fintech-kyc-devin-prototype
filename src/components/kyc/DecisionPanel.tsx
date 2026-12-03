@@ -95,8 +95,8 @@ export function DecisionPanel({ caseId, version, decisions }: { caseId: string; 
       )}
 
       {selected && (
-        <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && cancel()} className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4" noValidate>
-          <p className="text-sm text-slate-700">{META[selected].help}</p>
+        <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && cancel()} className="space-y-3 rounded-md border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-950/40 p-4" noValidate>
+          <p className="text-sm text-slate-700 dark:text-slate-300">{META[selected].help}</p>
           <Field
             htmlFor="decision-reason"
             label={REASON_REQUIRED[selected] ? "Reason" : "Note (optional)"}

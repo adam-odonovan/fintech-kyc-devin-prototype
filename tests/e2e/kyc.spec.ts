@@ -145,3 +145,29 @@ test("wrong reviewer and finalized cases are refused", async ({ page }) => {
   expect(again.status()).toBe(409);
   expect((await again.json()).error.code).toBe("INVALID_TRANSITION");
 });
+
+test("brand logo and favicon render, and the chosen theme survives a refresh", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByTestId("brand-mark")).toBeVisible();
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /\/brand\/favicon\.svg/);
+  expect((await page.request.get("/brand/favicon.svg")).ok()).toBe(true);
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/dark/);
+
+  await page.getByTestId("theme-dark").click();
+  await expect(html).toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).toHaveClass(/dark/);
+
+  await signInAs(page, "emp-rev-01");
+  await page.goto("/cases");
+  await expect(html).toHaveClass(/dark/);
+  await expect(page.getByTestId("theme-dark")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("brand-mark")).toBeVisible();
+
+  await page.getByTestId("theme-light").click();
+  await expect(html).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).not.toHaveClass(/dark/);
+  await expect(page.getByTestId("theme-light")).toHaveAttribute("aria-pressed", "true");
+});

@@ -23,9 +23,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role={t.tone === "error" ? "alert" : "status"}
             className={cn(
               "pointer-events-auto rounded-md border px-4 py-3 text-sm font-medium shadow-lg",
-              t.tone === "success" && "border-teal-200 bg-white text-teal-900",
-              t.tone === "error" && "border-red-200 bg-white text-red-800",
-              t.tone === "info" && "border-navy-200 bg-white text-navy-900",
+              t.tone === "success" && "border-teal-200 bg-white text-teal-900 dark:border-teal-400/30 dark:bg-navy-800 dark:text-teal-100",
+              t.tone === "error" && "border-red-200 bg-white text-red-800 dark:border-red-400/35 dark:bg-navy-800 dark:text-red-200",
+              t.tone === "info" && "border-navy-200 bg-white text-navy-900 dark:border-navy-600 dark:bg-navy-800 dark:text-slate-100",
             )}
           >
             <span className={cn("mr-2 inline-block h-2 w-2 rounded-full", t.tone === "success" ? "bg-teal-500" : t.tone === "error" ? "bg-red-600" : "bg-navy-500")} />

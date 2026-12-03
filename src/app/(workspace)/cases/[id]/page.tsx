@@ -30,7 +30,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <Link href="/cases" className="mb-4 inline-flex items-center gap-1 rounded text-sm font-medium text-navy-600 hover:text-navy-900">
+      <Link href="/cases" className="mb-4 inline-flex items-center gap-1 rounded text-sm font-medium text-navy-600 dark:text-navy-200 hover:text-navy-900 dark:hover:text-white">
         <span aria-hidden="true">←</span> Case queue
       </Link>
       <PageHeader

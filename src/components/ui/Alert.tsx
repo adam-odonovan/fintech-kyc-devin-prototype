@@ -4,10 +4,10 @@ import { cn } from "./cn";
 type Tone = "info" | "success" | "warning" | "error";
 
 const TONES: Record<Tone, string> = {
-  info: "border-navy-200 bg-navy-50 text-navy-900",
-  success: "border-teal-200 bg-teal-50 text-teal-900",
-  warning: "border-amber-200 bg-amber-50 text-amber-900",
-  error: "border-red-200 bg-red-50 text-red-900",
+  info: "border-navy-200 bg-navy-50 text-navy-900 dark:border-navy-600 dark:bg-navy-800/60 dark:text-slate-100",
+  success: "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-400/30 dark:bg-teal-400/10 dark:text-teal-100",
+  warning: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100",
+  error: "border-red-200 bg-red-50 text-red-900 dark:border-red-400/35 dark:bg-red-500/10 dark:text-red-100",
 };
 
 const ICONS: Record<Tone, string> = { info: "i", success: "✓", warning: "!", error: "!" };

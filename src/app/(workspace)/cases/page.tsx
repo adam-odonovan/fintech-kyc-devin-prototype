@@ -60,12 +60,12 @@ export default async function CaseQueuePage({ searchParams }: { searchParams: Se
             key={s.label}
             href={s.href}
             className={cn(
-              "rounded-lg border bg-white px-4 py-3 shadow-card transition hover:border-teal-400",
-              "highlight" in s && s.highlight ? "border-teal-300" : "border-slate-200",
+              "rounded-lg border bg-white dark:bg-navy-900 px-4 py-3 shadow-card transition hover:border-teal-400",
+              "highlight" in s && s.highlight ? "border-teal-300 dark:border-teal-500/60" : "border-slate-200 dark:border-navy-700",
             )}
           >
-            <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">{s.label}</span>
-            <span className="mt-1 block text-2xl font-semibold text-navy-900">{s.value}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{s.label}</span>
+            <span className="mt-1 block text-2xl font-semibold text-navy-900 dark:text-white">{s.value}</span>
           </Link>
         ))}
       </nav>
@@ -73,7 +73,7 @@ export default async function CaseQueuePage({ searchParams }: { searchParams: Se
         <Suspense>
           <QueueFilters role={actor.role} reviewers={reviewers.map((r) => ({ id: r.id, name: r.name }))} />
         </Suspense>
-        <div className="flex items-center justify-between px-5 py-2 text-xs text-slate-500" aria-live="polite">
+        <div className="flex items-center justify-between px-5 py-2 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
           <span data-testid="result-count">{cases.length} of {all.length} cases</span>
         </div>
         {cases.length ? (

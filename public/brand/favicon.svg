@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aurelith Financial">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a9284"/>
+      <stop offset="1" stop-color="#1b4c47"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#tile)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+  <path d="M17 47 32 16l15 31" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.5 37.5h17" fill="none" stroke="#ade2d9" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="47.5" cy="17.5" r="4" fill="#ade2d9"/>
+</svg>

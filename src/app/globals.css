@@ -4,6 +4,8 @@
 
 @layer base {
   html { @apply bg-slate-50 text-slate-800 antialiased; }
+  /* `dark:` variants match descendants of .dark, so the root element is styled directly. */
+  html.dark { @apply bg-navy-950 text-slate-200; color-scheme: dark; }
   body { @apply min-h-screen font-sans text-[15px] leading-relaxed; }
-  :focus-visible { @apply outline-none ring-2 ring-teal-500 ring-offset-2 ring-offset-white; }
+  :focus-visible { @apply outline-none ring-2 ring-teal-500 ring-offset-2 ring-offset-white dark:ring-teal-400 dark:ring-offset-navy-950; }
 }
