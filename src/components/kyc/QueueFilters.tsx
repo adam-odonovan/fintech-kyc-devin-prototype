@@ -25,6 +25,14 @@ export function QueueFilters({ role }: { role: Role }) {
     startTransition(() => router.replace(`${pathname}${sp.size ? `?${sp}` : ""}`, { scroll: false }));
   }
 
+  // Keep the search box in sync when the URL changes elsewhere (shortcuts, back/forward).
+  const urlQ = params.get("q") ?? "";
+  const qRef = useRef(q);
+  qRef.current = q;
+  useEffect(() => {
+    if (urlQ !== qRef.current.trim()) setQ(urlQ);
+  }, [urlQ]);
+
   useEffect(() => {
     const t = setTimeout(() => {
       if (q.trim() !== (paramsRef.current.get("q") ?? "")) update({ q: q.trim() });
