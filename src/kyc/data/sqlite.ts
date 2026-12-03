@@ -123,6 +123,15 @@ export class SqliteKycDataService implements KycDataService {
     this.db.close();
   }
 
+  /** Drops and recreates all tables in place, so open connections see the reseeded data. */
+  resetAndSeed(seed: SeedData) {
+    this.db.transaction(() => {
+      this.db.exec("DROP TABLE IF EXISTS audit_events; DROP TABLE IF EXISTS cases;");
+      this.db.exec(SCHEMA);
+    })();
+    this.seedIfEmpty(seed);
+  }
+
   isEmpty(): boolean {
     const row = this.db.prepare("SELECT COUNT(*) AS n FROM cases").get() as { n: number };
     return row.n === 0;

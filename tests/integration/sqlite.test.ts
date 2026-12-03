@@ -31,6 +31,17 @@ describe("SQLite data service", () => {
     b.close();
   });
 
+  it("resets in place so an already-open connection sees the reseeded data", async () => {
+    const app = open();
+    await makeService(app).service.decideCase(PRIYA, { caseId: CASES.pendingPriya, decision: "APPROVE" });
+    const reset = new SqliteKycDataService(dbFile);
+    reset.resetAndSeed(buildSeedData());
+    reset.close();
+    expect((await app.getCase(CASES.pendingPriya))!.status).toBe("PENDING");
+    expect(await app.listAuditEvents(CASES.pendingPriya)).toHaveLength(2);
+    app.close();
+  });
+
   it("persists decisions and audit history across application restarts", async () => {
     const first = open();
     await makeService(first).service.assignCase(ADMIN, { caseId: CASES.pendingUnassigned, reviewerId: PRIYA.id });
