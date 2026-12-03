@@ -63,7 +63,7 @@ export function QueueFilters({ role, reviewers }: { role: Role; reviewers: Revie
         e.preventDefault();
         update({ q: q.trim() });
       }}
-      className="grid gap-3 border-b border-slate-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end"
+      className="grid gap-3 border-b border-slate-100 dark:border-navy-800 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end"
     >
       <Field label="Search" htmlFor="filter-q">
         <Input id="filter-q" type="search" maxLength={100} placeholder="Case ID or customer name" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -93,7 +93,7 @@ export function QueueFilters({ role, reviewers }: { role: Role; reviewers: Revie
         </Select>
       </Field>
       <div className="flex h-10 items-center gap-2">
-        {pending && <Spinner className="h-4 w-4 text-teal-600" label="Updating" />}
+        {pending && <Spinner className="h-4 w-4 text-teal-600 dark:text-teal-300" label="Updating" />}
         {hasFilters && !pending && (
           <Button variant="ghost" size="sm" onClick={() => { setQ(""); startTransition(() => router.replace(pathname, { scroll: false })); }}>
             Clear filters

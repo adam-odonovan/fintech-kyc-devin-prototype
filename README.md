@@ -103,6 +103,21 @@ Edit `src/server/container.ts` only:
 
 `KycService`, the domain rules, the UI and all unit tests are unchanged by either swap.
 
+## Branding & appearance
+
+The app is branded for **Aurelith Financial**, a fictional company. All identity assets live in one place so other internal apps can reuse or replace them:
+
+| What | Where |
+|---|---|
+| Company name, product name, tagline, disclaimer, asset paths | `src/brand/config.ts` |
+| Logo mark (header, sign-in) and favicon | `public/brand/mark.svg`, `public/brand/favicon.svg` |
+| Navy/teal palette used by Tailwind | `src/brand/palette.ts` (imported by `tailwind.config.ts`) |
+| Logo + wordmark component | `src/brand/BrandLogo.tsx` |
+
+To rebrand, edit `config.ts`, drop in new SVGs, and adjust the palette. The mark is a self-contained tile, so it reads on the navy header in both themes and on light browser tabs.
+
+**Light/Dark themes.** The header toggle switches between the original light theme and a dark theme (deep navy surfaces, restrained teal accents, translucent risk/status badges with distinct red, amber, teal, sky and emerald hues). The choice is stored in the `ui_theme` cookie for one year, and the server renders the saved theme so a refresh shows no flash. Theme code lives in `src/components/theme/`; components use Tailwind `dark:` variants (`darkMode: "class"`).
+
 ## Test results
 
 Run on this branch (Node 20, Linux):
@@ -110,7 +125,7 @@ Run on this branch (Node 20, Linux):
 | Suite | Result |
 | --- | --- |
 | `npm test` (Vitest: workflow, service, SQLite, API) | **46 / 46 passed** |
-| `npm run test:e2e` (Playwright, Chromium) | **6 / 6 passed** |
+| `npm run test:e2e` (Playwright, Chromium) | **7 / 7 passed** |
 | `npm run typecheck` | passed |
 | `npm run lint` | no warnings or errors |
 | `npm run build` | passed |
@@ -121,7 +136,7 @@ Coverage of the acceptance criteria:
 - **Invalid transitions** — finalized cases cannot be re-decided or reassigned; reviewers cannot decide escalations; missing / blank / over-long reasons rejected.
 - **Persistence** — decisions and audit history survive a database reopen (integration) and a page reload (E2E); seed runs only once.
 - **Audit consistency & failures** — simulated audit-write failures and stale versions roll back the case update entirely (memory and SQLite adapters, and via the API); audit rows cannot be updated or deleted.
-- **Browser workflows** — queue search, status/risk filters and per-reviewer assignment filter (options loaded from the employee directory); reviewer reject flow with required-reason validation; admin assignment then escalation by the new reviewer after switching demo identity; view-only user sees no actions.
+- **Browser workflows** — queue search, status/risk filters and per-reviewer assignment filter (options loaded from the employee directory); reviewer reject flow with required-reason validation; admin assignment then escalation by the new reviewer after switching demo identity; view-only user sees no actions; brand logo/favicon render and the Light/Dark choice survives a page refresh.
 
 Intentional failure tests print `Unexpected data service error` to stderr — this is expected.
 

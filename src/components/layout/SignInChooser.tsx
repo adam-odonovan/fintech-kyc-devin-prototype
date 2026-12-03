@@ -37,14 +37,14 @@ export function SignInChooser({ employees }: { employees: Employee[] }) {
               onClick={() => choose(e.id)}
               disabled={busyId !== null}
               data-testid={`sign-in-${e.id}`}
-              className="flex h-full w-full flex-col items-start gap-2 rounded-lg border border-slate-200 p-4 text-left transition hover:border-teal-400 hover:bg-teal-50/40 disabled:opacity-60"
+              className="flex h-full w-full flex-col items-start gap-2 rounded-lg border border-slate-200 dark:border-navy-700 p-4 text-left transition hover:border-teal-400 hover:bg-teal-50/40 dark:hover:bg-teal-400/5 disabled:opacity-60"
             >
               <span className="flex w-full items-center justify-between gap-2">
-                <span className="font-semibold text-navy-900">{e.name}</span>
-                {busyId === e.id ? <Spinner className="h-4 w-4 text-teal-600" /> : <RoleBadge role={e.role} />}
+                <span className="font-semibold text-navy-900 dark:text-white">{e.name}</span>
+                {busyId === e.id ? <Spinner className="h-4 w-4 text-teal-600 dark:text-teal-300" /> : <RoleBadge role={e.role} />}
               </span>
-              <span className="text-sm text-slate-600">{e.title}</span>
-              <span className="text-xs text-slate-500">{ROLE_DESCRIPTIONS[e.role]}</span>
+              <span className="text-sm text-slate-600 dark:text-slate-300">{e.title}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{ROLE_DESCRIPTIONS[e.role]}</span>
             </button>
           </li>
         ))}
