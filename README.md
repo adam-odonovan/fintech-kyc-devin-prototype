@@ -109,7 +109,7 @@ Run on this branch (Node 20, Linux):
 
 | Suite | Result |
 | --- | --- |
-| `npm test` (Vitest: workflow, service, SQLite, API) | **41 / 41 passed** |
+| `npm test` (Vitest: workflow, service, SQLite, API) | **43 / 43 passed** |
 | `npm run test:e2e` (Playwright, Chromium) | **5 / 5 passed** |
 | `npm run typecheck` | passed |
 | `npm run lint` | no warnings or errors |

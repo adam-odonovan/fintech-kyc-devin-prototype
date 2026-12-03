@@ -11,8 +11,10 @@ import { requirePageActor } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
+const MAX_SEARCH_LENGTH = 100;
+
 const filtersSchema = z.object({
-  q: z.string().max(100).optional().catch(undefined),
+  q: z.string().transform((s) => s.slice(0, MAX_SEARCH_LENGTH)).optional().catch(undefined),
   status: z.enum(CASE_STATUSES).optional().catch(undefined),
   risk: z.enum(RISK_LEVELS).optional().catch(undefined),
   assignee: z.enum(["me", "unassigned"]).optional().catch(undefined),
@@ -31,15 +33,16 @@ export default async function CaseQueuePage({ searchParams }: { searchParams: Se
       search: f.q,
       status: f.status,
       risk: f.risk,
-      assigneeId: f.assignee === "me" ? actor.id : f.assignee === "unassigned" ? null : undefined,
+      assigneeId: f.assignee === "me" && actor.role === "REVIEWER" ? actor.id : f.assignee === "unassigned" ? null : undefined,
     }),
     kyc.listCases(actor),
   ]);
 
   const open = all.filter((c) => !isFinal(c.status));
+  const pending = open.filter((c) => c.status === "PENDING");
   const stats = [
-    { label: "Open cases", value: open.length, href: "/cases" },
-    { label: "High risk open", value: open.filter((c) => c.riskLevel === "HIGH").length, href: "/cases?risk=HIGH&status=PENDING" },
+    { label: "Pending review", value: pending.length, href: "/cases?status=PENDING" },
+    { label: "High risk pending", value: pending.filter((c) => c.riskLevel === "HIGH").length, href: "/cases?risk=HIGH&status=PENDING" },
     { label: "Escalated", value: all.filter((c) => c.status === "ESCALATED").length, href: "/cases?status=ESCALATED" },
     actor.role === "REVIEWER"
       ? { label: "Assigned to me", value: open.filter((c) => c.assigneeId === actor.id && c.status === "PENDING").length, href: "/cases?assignee=me&status=PENDING", highlight: true }

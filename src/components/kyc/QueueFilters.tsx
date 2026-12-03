@@ -46,7 +46,7 @@ export function QueueFilters({ role }: { role: Role }) {
       className="grid gap-3 border-b border-slate-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-end"
     >
       <Field label="Search" htmlFor="filter-q">
-        <Input id="filter-q" type="search" placeholder="Case ID or customer name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input id="filter-q" type="search" maxLength={100} placeholder="Case ID or customer name" value={q} onChange={(e) => setQ(e.target.value)} />
       </Field>
       <Field label="Status" htmlFor="filter-status">
         <Select id="filter-status" value={params.get("status") ?? ""} onChange={(e) => update({ status: e.target.value })}>
@@ -61,7 +61,7 @@ export function QueueFilters({ role }: { role: Role }) {
         </Select>
       </Field>
       <Field label="Assignment" htmlFor="filter-assignee">
-        <Select id="filter-assignee" value={params.get("assignee") ?? ""} onChange={(e) => update({ assignee: e.target.value })}>
+        <Select id="filter-assignee" value={params.get("assignee") === "me" && role !== "REVIEWER" ? "" : params.get("assignee") ?? ""} onChange={(e) => update({ assignee: e.target.value })}>
           <option value="">Anyone</option>
           {role === "REVIEWER" && <option value="me">Assigned to me</option>}
           <option value="unassigned">Unassigned</option>
