@@ -3,6 +3,8 @@ import { AppError } from "@/core/errors";
 import { InMemoryKycDataService } from "@/kyc/data/memory";
 import { buildSeedData } from "@/kyc/data/seed";
 import type { CaseChange, KycDataService } from "@/kyc/data/types";
+import { DEMO_EMPLOYEES, InMemoryEmployeeDirectory } from "@/core/identity/demo";
+import { KycService } from "@/kyc/service/kyc-service";
 import { ADMIN, CASES, DANIEL, PRIYA, VIEWER, makeService } from "../helpers";
 
 async function expectCode(p: Promise<unknown>, code: AppError["code"]) {
@@ -31,6 +33,39 @@ describe("queue", () => {
 
     expect((await service.listCases(VIEWER, { search: "northwind" })).map((c) => c.id)).toEqual(["KYC-1002"]);
     expect((await service.listCases(VIEWER, { search: "kyc-1013" })).map((c) => c.id)).toEqual(["KYC-1013"]);
+  });
+
+  it("filters by individual reviewer together with status, risk and search", async () => {
+    const { service } = makeService();
+    const daniel = await service.listCases(VIEWER, { assigneeId: DANIEL.id });
+    expect(daniel.map((c) => c.id).sort()).toEqual(["KYC-1002", "KYC-1006", "KYC-1008", "KYC-1010", "KYC-1012", "KYC-1013"]);
+    expect(daniel.every((c) => c.assigneeName === DANIEL.name)).toBe(true);
+
+    const pending = await service.listCases(VIEWER, { assigneeId: DANIEL.id, status: "PENDING" });
+    expect(pending.map((c) => c.id).sort()).toEqual(["KYC-1002", "KYC-1008", "KYC-1012"]);
+    expect((await service.listCases(VIEWER, { assigneeId: DANIEL.id, status: "PENDING", risk: "HIGH" })).map((c) => c.id)).toEqual(["KYC-1002"]);
+    expect((await service.listCases(VIEWER, { assigneeId: DANIEL.id, search: "helix" })).map((c) => c.id)).toEqual(["KYC-1008"]);
+    expect(await service.listCases(VIEWER, { assigneeId: PRIYA.id, search: "helix" })).toEqual([]);
+  });
+
+  it("resolves assignment filter values from the employee directory", async () => {
+    const { service } = makeService();
+    expect(await service.resolveAssigneeFilter(VIEWER, undefined)).toBeUndefined();
+    expect(await service.resolveAssigneeFilter(VIEWER, "unassigned")).toBeNull();
+    expect(await service.resolveAssigneeFilter(VIEWER, DANIEL.id)).toBe(DANIEL.id);
+    expect(await service.resolveAssigneeFilter(ADMIN, PRIYA.id)).toBe(PRIYA.id);
+    expect(await service.resolveAssigneeFilter(PRIYA, "me")).toBe(PRIYA.id);
+    expect(await service.resolveAssigneeFilter(ADMIN, "me")).toBeUndefined();
+    expect(await service.resolveAssigneeFilter(VIEWER, ADMIN.id)).toBeUndefined();
+    expect(await service.resolveAssigneeFilter(VIEWER, "emp-unknown")).toBeUndefined();
+    await expectCode(service.resolveAssigneeFilter(null, DANIEL.id), "UNAUTHENTICATED");
+  });
+
+  it("offers every directory reviewer, including newly added ones", async () => {
+    const directory = new InMemoryEmployeeDirectory([...DEMO_EMPLOYEES, { id: "emp-rev-03", name: "Casey Rivera", email: "casey.rivera@demo.example", title: "KYC Analyst", role: "REVIEWER" }]);
+    const service = new KycService({ data: new InMemoryKycDataService(buildSeedData()), directory });
+    expect((await service.listAssignableReviewers(VIEWER)).map((r) => r.name)).toEqual(["Priya Shah", "Daniel Okafor", "Casey Rivera"]);
+    expect(await service.resolveAssigneeFilter(VIEWER, "emp-rev-03")).toBe("emp-rev-03");
   });
 
   it("rejects anonymous access", async () => {

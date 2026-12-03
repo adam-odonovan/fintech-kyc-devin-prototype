@@ -34,6 +34,46 @@ test("queue can be searched and filtered by status and risk", async ({ page }) =
   }
 });
 
+test("assignment filter lists each reviewer and combines with other filters", async ({ page }) => {
+  await signInAs(page, "emp-admin-01");
+  await page.goto("/cases");
+  const assignment = page.getByLabel("Assignment");
+  await expect(assignment.locator("option")).toHaveText(["Anyone", "Unassigned", "Priya Shah", "Daniel Okafor"]);
+
+  await assignment.selectOption({ label: "Daniel Okafor" });
+  await expect(page).toHaveURL(/assignee=emp-rev-02/);
+  await expect(page.getByTestId("result-count")).toHaveText("6 of 14 cases");
+  const rows = page.locator("[data-testid^=case-row-]");
+  for (const row of await rows.all()) await expect(row).toContainText("Daniel Okafor");
+
+  await page.getByLabel("Status").selectOption("PENDING");
+  await expect(page.getByTestId("result-count")).toHaveText("3 of 14 cases");
+  await page.getByLabel("Risk").selectOption("HIGH");
+  await expect(page.getByTestId("result-count")).toHaveText("1 of 14 cases");
+  await expect(page.getByTestId("case-row-KYC-1002")).toBeVisible();
+
+  await page.getByLabel("Risk").selectOption("");
+  await page.getByLabel("Search").fill("helix");
+  await expect(page.getByTestId("result-count")).toHaveText("1 of 14 cases");
+  await expect(page.getByTestId("case-row-KYC-1008")).toBeVisible();
+  await assignment.selectOption({ label: "Priya Shah" });
+  await expect(page.getByTestId("result-count")).toHaveText("0 of 14 cases");
+  await expect(page).toHaveURL(/q=helix/);
+  await expect(page.getByLabel("Status")).toHaveValue("PENDING");
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByTestId("result-count")).toHaveText("14 of 14 cases");
+  await expect(assignment).toHaveValue("");
+
+  await page.goto("/cases?assignee=emp-unknown");
+  await expect(assignment).toHaveValue("");
+  await expect(page.getByTestId("result-count")).toHaveText("14 of 14 cases");
+
+  await signInAs(page, "emp-rev-01");
+  await page.goto("/cases");
+  await expect(assignment.locator("option")).toHaveText(["Anyone", "Assigned to me", "Unassigned", "Priya Shah", "Daniel Okafor"]);
+});
+
 test("assigned reviewer completes a review; reason is required; result persists", async ({ page }) => {
   await signInAs(page, "emp-rev-01");
   await page.goto("/cases/KYC-1009");

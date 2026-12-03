@@ -109,8 +109,8 @@ Run on this branch (Node 20, Linux):
 
 | Suite | Result |
 | --- | --- |
-| `npm test` (Vitest: workflow, service, SQLite, API) | **43 / 43 passed** |
-| `npm run test:e2e` (Playwright, Chromium) | **5 / 5 passed** |
+| `npm test` (Vitest: workflow, service, SQLite, API) | **46 / 46 passed** |
+| `npm run test:e2e` (Playwright, Chromium) | **6 / 6 passed** |
 | `npm run typecheck` | passed |
 | `npm run lint` | no warnings or errors |
 | `npm run build` | passed |
@@ -121,7 +121,7 @@ Coverage of the acceptance criteria:
 - **Invalid transitions** — finalized cases cannot be re-decided or reassigned; reviewers cannot decide escalations; missing / blank / over-long reasons rejected.
 - **Persistence** — decisions and audit history survive a database reopen (integration) and a page reload (E2E); seed runs only once.
 - **Audit consistency & failures** — simulated audit-write failures and stale versions roll back the case update entirely (memory and SQLite adapters, and via the API); audit rows cannot be updated or deleted.
-- **Browser workflows** — queue search and status/risk filters; reviewer reject flow with required-reason validation; admin assignment then escalation by the new reviewer after switching demo identity; view-only user sees no actions.
+- **Browser workflows** — queue search, status/risk filters and per-reviewer assignment filter (options loaded from the employee directory); reviewer reject flow with required-reason validation; admin assignment then escalation by the new reviewer after switching demo identity; view-only user sees no actions.
 
 Intentional failure tests print `Unexpected data service error` to stderr — this is expected.
 
