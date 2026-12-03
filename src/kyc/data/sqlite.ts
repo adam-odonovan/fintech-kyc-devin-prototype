@@ -128,8 +128,8 @@ export class SqliteKycDataService implements KycDataService {
     this.db.transaction(() => {
       this.db.exec("DROP TABLE IF EXISTS audit_events; DROP TABLE IF EXISTS cases;");
       this.db.exec(SCHEMA);
+      this.seedIfEmpty(seed);
     })();
-    this.seedIfEmpty(seed);
   }
 
   isEmpty(): boolean {
