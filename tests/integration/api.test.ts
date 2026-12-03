@@ -15,10 +15,10 @@ import { ADMIN, CASES, DANIEL, PRIYA, VIEWER, makeContainer } from "../helpers";
  * demo cookie identity and simulated data services — no UI involved.
  */
 const BASE = "http://kyc.test";
-const req = (pathname: string, opts: { as?: string; method?: string; body?: unknown; rawBody?: string } = {}) =>
+const req = (pathname: string, opts: { as?: string; method?: string; body?: unknown; rawBody?: string; contentType?: string } = {}) =>
   new Request(BASE + pathname, {
     method: opts.method ?? (opts.body !== undefined || opts.rawBody ? "POST" : "GET"),
-    headers: { "content-type": "application/json", ...(opts.as ? { cookie: `${DEMO_SESSION_COOKIE}=${opts.as}` } : {}) },
+    headers: { "content-type": opts.contentType ?? "application/json", ...(opts.as ? { cookie: `${DEMO_SESSION_COOKIE}=${opts.as}` } : {}) },
     body: opts.rawBody ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
   });
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -29,16 +29,16 @@ describe("HTTP API permissions", () => {
   it("requires a signed-in identity", async () => {
     setContainer(makeContainer());
     expect((await api.listCases(req("/api/cases"))).status).toBe(401);
-    expect((await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { body: { decision: "APPROVE" } }), params(CASES.pendingPriya))).status).toBe(401);
+    expect((await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { body: { decision: "APPROVE", expectedVersion: 2 } }), params(CASES.pendingPriya))).status).toBe(401);
   });
 
   it("rejects direct change requests from the view-only user", async () => {
     const c = makeContainer();
     setContainer(c);
-    const decide = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: VIEWER.id, body: { decision: "APPROVE" } }), params(CASES.pendingPriya));
+    const decide = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: VIEWER.id, body: { decision: "APPROVE", expectedVersion: 2 } }), params(CASES.pendingPriya));
     expect(decide.status).toBe(403);
     expect(await decide.json()).toMatchObject({ error: { code: "FORBIDDEN" } });
-    const assign = await api.assignCase(req(`/api/cases/${CASES.pendingUnassigned}/assign`, { as: VIEWER.id, body: { reviewerId: PRIYA.id } }), params(CASES.pendingUnassigned));
+    const assign = await api.assignCase(req(`/api/cases/${CASES.pendingUnassigned}/assign`, { as: VIEWER.id, body: { reviewerId: PRIYA.id, expectedVersion: 1 } }), params(CASES.pendingUnassigned));
     expect(assign.status).toBe(403);
     expect((await c.data.getCase(CASES.pendingPriya))!.status).toBe("PENDING");
     expect((await c.data.getCase(CASES.pendingUnassigned))!.assigneeId).toBeNull();
@@ -46,9 +46,9 @@ describe("HTTP API permissions", () => {
 
   it("rejects a wrong reviewer and a forged unknown identity", async () => {
     setContainer(makeContainer());
-    const wrong = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: DANIEL.id, body: { decision: "APPROVE" } }), params(CASES.pendingPriya));
+    const wrong = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: DANIEL.id, body: { decision: "APPROVE", expectedVersion: 2 } }), params(CASES.pendingPriya));
     expect(wrong.status).toBe(403);
-    const forged = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: "emp-hacker", body: { decision: "APPROVE" } }), params(CASES.pendingPriya));
+    const forged = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: "emp-hacker", body: { decision: "APPROVE", expectedVersion: 2 } }), params(CASES.pendingPriya));
     expect(forged.status).toBe(401);
   });
 
@@ -56,15 +56,16 @@ describe("HTTP API permissions", () => {
     setContainer(makeContainer());
     const url = `/api/cases/${CASES.pendingPriya}/decision`;
     expect((await api.decideCase(req(url, { as: PRIYA.id, rawBody: "{not json" }), params(CASES.pendingPriya))).status).toBe(400);
-    expect((await api.decideCase(req(url, { as: PRIYA.id, body: { decision: "DELETE" } }), params(CASES.pendingPriya))).status).toBe(400);
-    const empty = await api.decideCase(req(url, { as: PRIYA.id, body: { decision: "REJECT", reason: "  " } }), params(CASES.pendingPriya));
+    expect((await api.decideCase(req(url, { as: PRIYA.id, body: { decision: "DELETE", expectedVersion: 2 } }), params(CASES.pendingPriya))).status).toBe(400);
+    expect((await api.decideCase(req(url, { as: PRIYA.id, body: { decision: "APPROVE" } }), params(CASES.pendingPriya))).status).toBe(400);
+    const empty = await api.decideCase(req(url, { as: PRIYA.id, body: { decision: "REJECT", reason: "  ", expectedVersion: 2 } }), params(CASES.pendingPriya));
     expect(empty.status).toBe(400);
     expect(await empty.json()).toMatchObject({ error: { code: "VALIDATION", details: { field: "reason" } } });
   });
 
   it("returns 409 for finalized cases and stale versions", async () => {
     setContainer(makeContainer());
-    const final = await api.decideCase(req(`/api/cases/${CASES.approved}/decision`, { as: PRIYA.id, body: { decision: "REJECT", reason: "changed my mind" } }), params(CASES.approved));
+    const final = await api.decideCase(req(`/api/cases/${CASES.approved}/decision`, { as: PRIYA.id, body: { decision: "REJECT", reason: "changed my mind", expectedVersion: 3 } }), params(CASES.approved));
     expect(final.status).toBe(409);
     expect(await final.json()).toMatchObject({ error: { code: "INVALID_TRANSITION" } });
     const stale = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: PRIYA.id, body: { decision: "APPROVE", expectedVersion: 1 } }), params(CASES.pendingPriya));
@@ -96,7 +97,7 @@ describe("HTTP API permissions", () => {
     const db = new SqliteKycDataService(path.join(dir, "kyc.db"), { simulateAuditWriteFailure: true });
     db.seedIfEmpty(buildSeedData());
     setContainer(makeContainer(db));
-    const res = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: PRIYA.id, body: { decision: "APPROVE" } }), params(CASES.pendingPriya));
+    const res = await api.decideCase(req(`/api/cases/${CASES.pendingPriya}/decision`, { as: PRIYA.id, body: { decision: "APPROVE", expectedVersion: 2 } }), params(CASES.pendingPriya));
     expect(res.status).toBe(503);
     expect((await res.json()).error.message).toMatch(/No changes were made/);
     expect((await db.getCase(CASES.pendingPriya))!.status).toBe("PENDING");
@@ -113,5 +114,12 @@ describe("demo session endpoints", () => {
     expect(ok.status).toBe(200);
     expect(ok.headers.get("set-cookie")).toMatch(new RegExp(`${DEMO_SESSION_COOKIE}=${VIEWER.id}.*HttpOnly`, "i"));
     expect((await session.startDemoSession(req("/api/session", { body: { employeeId: "nobody" } }))).status).toBe(400);
+  });
+
+  it("rejects non-JSON submissions such as cross-site HTML forms", async () => {
+    setContainer(makeContainer());
+    const form = await session.startDemoSession(req("/api/session", { rawBody: JSON.stringify({ employeeId: ADMIN.id }), contentType: "text/plain" }));
+    expect(form.status).toBe(400);
+    expect(form.headers.get("set-cookie")).toBeNull();
   });
 });

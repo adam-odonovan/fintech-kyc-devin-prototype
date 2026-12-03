@@ -36,7 +36,7 @@ export const getCase = handle(async (request: Request, { params }: Params) => {
 
 const assignBody = z.object({
   reviewerId: z.string().min(1).max(64),
-  expectedVersion: z.number().int().positive().optional(),
+  expectedVersion: z.number().int().positive(),
 });
 
 export const assignCase = handle(async (request: Request, { params }: Params) => {
@@ -49,7 +49,7 @@ export const assignCase = handle(async (request: Request, { params }: Params) =>
 const decisionBody = z.object({
   decision: z.enum(DECISIONS),
   reason: z.string().max(REASON_MAX_LENGTH + 100).nullish(),
-  expectedVersion: z.number().int().positive().optional(),
+  expectedVersion: z.number().int().positive(),
 });
 
 export const decideCase = handle(async (request: Request, { params }: Params) => {

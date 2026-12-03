@@ -43,6 +43,10 @@ export async function requireActor(ctx: RequestContext): Promise<Employee> {
 }
 
 export async function parseJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
+  // Cross-site HTML forms cannot send application/json without a CORS preflight.
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    throw validation("Content-Type must be application/json.");
+  }
   let body: unknown;
   try {
     body = await request.json();

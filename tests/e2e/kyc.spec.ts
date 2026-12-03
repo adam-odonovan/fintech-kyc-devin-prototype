@@ -84,9 +84,9 @@ test("view-only user sees no actions and is refused by the server", async ({ pag
   await expect(page.getByTestId("decision-panel")).toHaveCount(0);
   await expect(page.getByTestId("assign-panel")).toHaveCount(0);
 
-  const decide = await page.request.post("/api/cases/KYC-1001/decision", { data: { decision: "APPROVE" } });
+  const decide = await page.request.post("/api/cases/KYC-1001/decision", { data: { decision: "APPROVE", expectedVersion: 2 } });
   expect(decide.status()).toBe(403);
-  const assign = await page.request.post("/api/cases/KYC-1004/assign", { data: { reviewerId: "emp-rev-01" } });
+  const assign = await page.request.post("/api/cases/KYC-1004/assign", { data: { reviewerId: "emp-rev-01", expectedVersion: 1 } });
   expect(assign.status()).toBe(403);
 
   await page.reload();
@@ -97,11 +97,11 @@ test("wrong reviewer and finalized cases are refused", async ({ page }) => {
   await signInAs(page, "emp-rev-02");
   await page.goto("/cases/KYC-1001");
   await expect(page.getByTestId("restriction")).toHaveText(/assigned to Priya Shah/);
-  const wrong = await page.request.post("/api/cases/KYC-1001/decision", { data: { decision: "APPROVE" } });
+  const wrong = await page.request.post("/api/cases/KYC-1001/decision", { data: { decision: "APPROVE", expectedVersion: 2 } });
   expect(wrong.status()).toBe(403);
 
   await signInAs(page, "emp-rev-01");
-  const again = await page.request.post("/api/cases/KYC-1007/decision", { data: { decision: "REJECT", reason: "Re-open" } });
+  const again = await page.request.post("/api/cases/KYC-1007/decision", { data: { decision: "REJECT", reason: "Re-open", expectedVersion: 3 } });
   expect(again.status()).toBe(409);
   expect((await again.json()).error.code).toBe("INVALID_TRANSITION");
 });
