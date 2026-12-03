@@ -17,7 +17,7 @@ const filtersSchema = z.object({
   q: z.string().transform((s) => s.slice(0, MAX_SEARCH_LENGTH)).optional().catch(undefined),
   status: z.enum(CASE_STATUSES).optional().catch(undefined),
   risk: z.enum(RISK_LEVELS).optional().catch(undefined),
-  assignee: z.enum(["me", "unassigned"]).optional().catch(undefined),
+  assignee: z.string().max(64).optional().catch(undefined),
 });
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -28,13 +28,12 @@ export default async function CaseQueuePage({ searchParams }: { searchParams: Se
   const f = filtersSchema.parse(Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v || undefined])));
   const { kyc } = getContainer();
 
+  const [assigneeId, reviewers] = await Promise.all([
+    kyc.resolveAssigneeFilter(actor, f.assignee),
+    kyc.listAssignableReviewers(actor),
+  ]);
   const [cases, all] = await Promise.all([
-    kyc.listCases(actor, {
-      search: f.q,
-      status: f.status,
-      risk: f.risk,
-      assigneeId: f.assignee === "me" && actor.role === "REVIEWER" ? actor.id : f.assignee === "unassigned" ? null : undefined,
-    }),
+    kyc.listCases(actor, { search: f.q, status: f.status, risk: f.risk, assigneeId }),
     kyc.listCases(actor),
   ]);
 
@@ -72,7 +71,7 @@ export default async function CaseQueuePage({ searchParams }: { searchParams: Se
       </nav>
       <Card>
         <Suspense>
-          <QueueFilters role={actor.role} />
+          <QueueFilters role={actor.role} reviewers={reviewers.map((r) => ({ id: r.id, name: r.name }))} />
         </Suspense>
         <div className="flex items-center justify-between px-5 py-2 text-xs text-slate-500" aria-live="polite">
           <span data-testid="result-count">{cases.length} of {all.length} cases</span>

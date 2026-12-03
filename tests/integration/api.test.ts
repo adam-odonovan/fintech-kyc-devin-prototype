@@ -90,6 +90,11 @@ describe("HTTP API permissions", () => {
     expect(cases.length).toBeGreaterThan(0);
     expect(cases.every((c: { status: string; riskLevel: string; assigneeId: string }) => c.status === "PENDING" && c.riskLevel === "HIGH" && c.assigneeId === PRIYA.id)).toBe(true);
     expect((await api.listCases(req("/api/cases?status=BOGUS", { as: PRIYA.id }))).status).toBe(400);
+
+    const byReviewer = await (await api.listCases(req(`/api/cases?assignee=${DANIEL.id}&status=PENDING&risk=HIGH&q=northwind`, { as: VIEWER.id }))).json();
+    expect(byReviewer.cases.map((c: { id: string }) => c.id)).toEqual([CASES.pendingDaniel]);
+    expect((await api.listCases(req("/api/cases?assignee=emp-unknown", { as: VIEWER.id }))).status).toBe(400);
+    expect((await api.listCases(req(`/api/cases?assignee=${ADMIN.id}`, { as: VIEWER.id }))).status).toBe(400);
   });
 
   it("reports a storage failure without partial updates", async () => {

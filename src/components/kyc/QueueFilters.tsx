@@ -6,7 +6,12 @@ import type { Role } from "@/core/identity/types";
 import { CASE_STATUSES, RISK_LEVELS, RISK_LABELS, STATUS_LABELS } from "@/kyc/domain/types";
 import { Button, Field, Input, Select, Spinner } from "@/components/ui";
 
-export function QueueFilters({ role }: { role: Role }) {
+export interface ReviewerOption {
+  id: string;
+  name: string;
+}
+
+export function QueueFilters({ role, reviewers }: { role: Role; reviewers: ReviewerOption[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -41,6 +46,13 @@ export function QueueFilters({ role }: { role: Role }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
+  // Unknown or inapplicable values are ignored by the server, so show them as "Anyone".
+  const assigneeParam = params.get("assignee") ?? "";
+  const assigneeValue =
+    assigneeParam === "unassigned" || (assigneeParam === "me" && role === "REVIEWER") || reviewers.some((r) => r.id === assigneeParam)
+      ? assigneeParam
+      : "";
+
   const hasFilters = ["q", "status", "risk", "assignee"].some((k) => params.get(k));
 
   return (
@@ -69,10 +81,15 @@ export function QueueFilters({ role }: { role: Role }) {
         </Select>
       </Field>
       <Field label="Assignment" htmlFor="filter-assignee">
-        <Select id="filter-assignee" value={params.get("assignee") === "me" && role !== "REVIEWER" ? "" : params.get("assignee") ?? ""} onChange={(e) => update({ assignee: e.target.value })}>
+        <Select id="filter-assignee" value={assigneeValue} onChange={(e) => update({ assignee: e.target.value })}>
           <option value="">Anyone</option>
           {role === "REVIEWER" && <option value="me">Assigned to me</option>}
           <option value="unassigned">Unassigned</option>
+          {reviewers.length > 0 && (
+            <optgroup label="Reviewer">
+              {reviewers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </optgroup>
+          )}
         </Select>
       </Field>
       <div className="flex h-10 items-center gap-2">

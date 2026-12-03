@@ -23,8 +23,10 @@ export const listCases = handle(async (request: Request) => {
   const parsed = listQuery.safeParse(raw);
   if (!parsed.success) throw validation("Invalid filter.");
   const { q, status, risk, assignee } = parsed.data;
-  const assigneeId = assignee === "unassigned" ? null : assignee === "me" ? actor.id : assignee;
-  const cases = await getContainer().kyc.listCases(actor, { search: q, status, risk, assigneeId });
+  const { kyc } = getContainer();
+  const assigneeId = await kyc.resolveAssigneeFilter(actor, assignee);
+  if (assignee && assigneeId === undefined) throw validation("Unknown assignment filter.");
+  const cases = await kyc.listCases(actor, { search: q, status, risk, assigneeId });
   return NextResponse.json({ cases });
 });
 

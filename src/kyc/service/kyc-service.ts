@@ -78,6 +78,19 @@ export class KycService {
     return this.directory.listEmployees({ role: "REVIEWER" });
   }
 
+  /**
+   * Maps an assignment filter ("unassigned", "me" or a reviewer id) to a queue query value.
+   * Returns undefined when the value does not apply to this actor or names no current reviewer.
+   */
+  async resolveAssigneeFilter(actor: Employee | null, value: string | undefined): Promise<string | null | undefined> {
+    const user = requireActor(actor);
+    if (!value) return undefined;
+    if (value === "unassigned") return null;
+    if (value === "me") return user.role === "REVIEWER" ? user.id : undefined;
+    const reviewers = await this.directory.listEmployees({ role: "REVIEWER" });
+    return reviewers.some((r) => r.id === value) ? value : undefined;
+  }
+
   async assignCase(actor: Employee | null, input: AssignInput): Promise<CaseDetail> {
     const user = requireActor(actor);
     if (user.role !== "ADMIN") throw forbidden("Only administrators can assign cases.");
