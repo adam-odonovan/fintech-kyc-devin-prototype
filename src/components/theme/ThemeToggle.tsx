@@ -50,7 +50,7 @@ export function ThemeToggle({ initialTheme, className }: { initialTheme: Theme; 
           )}
         >
           {o.icon}
-          <span className="hidden sm:inline">{o.label}</span>
+          <span className="sr-only sm:not-sr-only">{o.label}</span>
         </button>
       ))}
     </div>
